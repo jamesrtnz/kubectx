@@ -16,14 +16,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-[[ -n $DEBUG ]] && set -x
+[[ -n ${DEBUG} ]] && set -x
 
 set -eou pipefail
 IFS=$'\n\t'
 
 SELF_CMD="$0"
 
-KUBECTX="${XDG_CACHE_HOME:-$HOME/.kube}/kubectx"
+KUBECTX="${XDG_CACHE_HOME:-${HOME}/.kube}/kubectx"
 
 usage() {
   local SELF
@@ -34,18 +34,18 @@ usage() {
 
   cat <<EOF
 USAGE:
-  $SELF                       : list the contexts
-  $SELF <NAME>                : switch to context <NAME>
-  $SELF -                     : switch to the previous context
-  $SELF -c, --current         : show the current context name
-  $SELF <NEW_NAME>=<NAME>     : rename context <NAME> to <NEW_NAME>
-  $SELF <NEW_NAME>=.          : rename current-context to <NEW_NAME>
-  $SELF -d <NAME> [<NAME...>] : delete context <NAME> ('.' for current-context)
+  ${SELF}                       : list the contexts
+  ${SELF} <NAME>                : switch to context <NAME>
+  ${SELF} -                     : switch to the previous context
+  ${SELF} -c, --current         : show the current context name
+  ${SELF} <NEW_NAME>=<NAME>     : rename context <NAME> to <NEW_NAME>
+  ${SELF} <NEW_NAME>=.          : rename current-context to <NEW_NAME>
+  ${SELF} -d <NAME> [<NAME...>] : delete context <NAME> ('.' for current-context)
                                   (this command won't delete the user/cluster entry
                                   that is used by the context)
-  $SELF -u, --unset           : unset the current context
+  ${SELF} -u, --unset           : unset the current context
 
-  $SELF -h,--help             : show this message
+  ${SELF} -h,--help             : show this message
 EOF
 }
 
@@ -55,11 +55,11 @@ exit_err() {
 }
 
 current_context() {
-  $KUBECTL config view -o=jsonpath='{.current-context}'
+  ${KUBECTL} config view -o=jsonpath='{.current-context}'
 }
 
 get_contexts() {
-  $KUBECTL config get-contexts -o=name | sort -n
+  ${KUBECTL} config get-contexts -o=name | sort -n
 }
 
 list_contexts() {
@@ -74,10 +74,10 @@ list_contexts() {
   normal=$(tput sgr0 || true)
 
   local cur_ctx_fg cur_ctx_bg
-  cur_ctx_fg=${KUBECTX_CURRENT_FGCOLOR:-$yellow}
-  cur_ctx_bg=${KUBECTX_CURRENT_BGCOLOR:-$darkbg}
+  cur_ctx_fg=${KUBECTX_CURRENT_FGCOLOR:-${yellow}}
+  cur_ctx_bg=${KUBECTX_CURRENT_BGCOLOR:-${darkbg}}
 
-  for c in $ctx_list; do
+  for c in ${ctx_list}; do
   if [[ -n "${_KUBECTX_FORCE_COLOR:-}" || \
        -t 1 && -z "${NO_COLOR:-}" ]]; then
     # colored output mode
@@ -108,7 +108,7 @@ save_context() {
 }
 
 switch_context() {
-  $KUBECTL config use-context "${1}"
+  ${KUBECTL} config use-context "${1}"
 }
 
 choose_context_interactive() {
@@ -146,7 +146,7 @@ swap_context() {
 }
 
 context_exists() {
-  grep -q ^"${1}"\$ <($KUBECTL config get-contexts -o=name)
+  grep -q ^"${1}"\$ <(${KUBECTL} config get-contexts -o=name)
 }
 
 rename_context() {
@@ -164,10 +164,10 @@ rename_context() {
 
   if context_exists "${new_name}"; then
     echo "Context \"${new_name}\" exists, deleting..." >&2
-    $KUBECTL config delete-context "${new_name}" 1>/dev/null 2>&1
+    ${KUBECTL} config delete-context "${new_name}" 1>/dev/null 2>&1
   fi
 
-  $KUBECTL config rename-context "${old_name}" "${new_name}"
+  ${KUBECTL} config rename-context "${old_name}" "${new_name}"
 }
 
 delete_contexts() {
@@ -183,12 +183,12 @@ delete_context() {
     ctx="$(current_context)" || exit_err "error getting current context"
   fi
   echo "Deleting context \"${ctx}\"..." >&2
-  $KUBECTL config delete-context "${ctx}"
+  ${KUBECTL} config delete-context "${ctx}"
 }
 
 unset_context() {
   echo "Unsetting current context." >&2
-  $KUBECTL config unset current-context
+  ${KUBECTL} config unset current-context
 }
 
 main() {
@@ -227,7 +227,7 @@ main() {
       # we don't call current_context here for two reasons:
       # - it does not fail when current-context property is not set
       # - it does not return a trailing newline
-      $KUBECTL config current-context
+      ${KUBECTL} config current-context
     elif [[ "${1}" == '-u' || "${1}" == '--unset' ]]; then
       unset_context
     elif [[ "${1}" == '-h' || "${1}" == '--help' ]]; then
